@@ -102,12 +102,13 @@ function toggleSolution(btn) {
   btn.textContent = visible ? 'Show Solution' : 'Hide Solution';
 }
 
-// Lesson index from the address: ?lesson=N (own links) or #lesson-N (search results).
+// Lesson index (0-based) from the address. ?lesson=N counts from 1 like the sidebar;
+// #lesson-N (older search links) counts from 0.
 function lessonFromUrl() {
   const hash = location.hash.match(/^#lesson-(\d+)$/);
   if (hash) return parseInt(hash[1], 10);
   const q = parseInt(new URLSearchParams(location.search).get('lesson') || '', 10);
-  return Number.isNaN(q) ? 0 : q;
+  return Number.isNaN(q) || q < 1 ? 0 : q - 1;
 }
 
 // Keep the address in step with the open lesson, so every lesson can be shared or bookmarked.
@@ -115,7 +116,7 @@ function syncLessonUrl(idx) {
   if (!window.history || !history.replaceState) return;
   const url = new URL(location.href);
   url.hash = '';
-  if (idx > 0) url.searchParams.set('lesson', String(idx));
+  if (idx > 0) url.searchParams.set('lesson', String(idx + 1));
   else url.searchParams.delete('lesson');
   if (url.href !== location.href) history.replaceState(null, '', url.href);
 }
