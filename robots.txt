@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /LESSON_AUDIT.md
+
+Sitemap: https://python.ta3lam.uk/sitemap.xml

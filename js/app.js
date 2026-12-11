@@ -102,13 +102,34 @@ function toggleSolution(btn) {
   btn.textContent = visible ? 'Show Solution' : 'Hide Solution';
 }
 
+// Lesson index from the address: ?lesson=N (own links) or #lesson-N (search results).
+function lessonFromUrl() {
+  const hash = location.hash.match(/^#lesson-(\d+)$/);
+  if (hash) return parseInt(hash[1], 10);
+  const q = parseInt(new URLSearchParams(location.search).get('lesson') || '', 10);
+  return Number.isNaN(q) ? 0 : q;
+}
+
+// Keep the address in step with the open lesson, so every lesson can be shared or bookmarked.
+function syncLessonUrl(idx) {
+  if (!window.history || !history.replaceState) return;
+  const url = new URL(location.href);
+  url.hash = '';
+  if (idx > 0) url.searchParams.set('lesson', String(idx));
+  else url.searchParams.delete('lesson');
+  if (url.href !== location.href) history.replaceState(null, '', url.href);
+}
+
 function initUnit(data) {
   unitData = data;
   currentLesson = 0;
   updateNavBadge();
   addSidebarToggle();
   addPlaygroundBtn();
-  showLesson(0);
+  showLesson(lessonFromUrl(), { initial: true });
+  window.addEventListener('hashchange', () => {
+    if (/^#lesson-\d+$/.test(location.hash)) showLesson(lessonFromUrl());
+  });
   updateSidebarDone();
   enhanceScopedCodeBlocks();
   addReadTimes();
@@ -208,8 +229,9 @@ function enhanceScopedCodeBlocks() {
   });
 }
 
-function showLesson(idx) {
+function showLesson(idx, opts = {}) {
   currentLesson = Math.max(0, Math.min(idx, LESSONS_EACH - 1));
+  syncLessonUrl(currentLesson);
 
   document.querySelectorAll('.lesson-panel').forEach((panel, i) => {
     panel.classList.toggle('active', i === currentLesson);
@@ -241,7 +263,7 @@ function showLesson(idx) {
 
   updateSidebar(currentLesson);
   closeSidebar();
-  window.scrollTo({ top: 60, behavior: 'smooth' });
+  window.scrollTo({ top: opts.initial ? 0 : 60, behavior: opts.initial ? 'auto' : 'smooth' });
 }
 
 function prevLesson() {
@@ -763,3 +785,58 @@ function ensureUnitCompleteModal() {
   modal.addEventListener('click', e => { if (e.target === modal) closeUnitComplete(); });
 }
 // ─────────────────────────────────────────────────────────
+
+
+/* ═══════════════════════════════════════════
+   TA3LAM CTA + FOOTER
+   Where "get the full course" goes. Switch to learn.ta3lam.uk once it is live.
+═══════════════════════════════════════════ */
+const TA3LAM_CTA = {
+  whatsapp: '201112011130',
+  courseMessage: 'مهتم بكورس Python لتحليل البيانات بالفيديو من تعلّم (جاي من python.ta3lam.uk)',
+  serviceMessage: 'عايز تدريب Python أو تحليل بيانات لشركتي (جاي من python.ta3lam.uk)',
+};
+function ta3lamCtaUrl(message) {
+  return 'https://wa.me/' + TA3LAM_CTA.whatsapp + '?text=' + encodeURIComponent(message);
+}
+function ta3lamCtaCard(location) {
+  return '<aside class="t3m-cta" data-cta-location="' + location + '">' +
+    '<div class="t3m-cta-title">Want this track on video, explained in Arabic?</div>' +
+    '<p class="t3m-cta-body">The same lessons recorded on video by Eng. Ahmed Abdelsattar, with exercises reviewed and your questions answered directly.</p>' +
+    '<div class="t3m-cta-actions">' +
+    '<a class="t3m-cta-btn" href="' + ta3lamCtaUrl(TA3LAM_CTA.courseMessage) + '" target="_blank" rel="noopener" data-cta="course">Ask about the course on WhatsApp</a>' +
+    '<a class="t3m-cta-link" href="' + ta3lamCtaUrl(TA3LAM_CTA.serviceMessage) + '" target="_blank" rel="noopener" data-cta="service">Training for your company?</a>' +
+    '</div></aside>';
+}
+function ta3lamFooter(root) {
+  return '<footer class="t3m-footer">' +
+    '<div class="t3m-footer-brand"><strong>Ta3laM · تعلّم</strong><span>Free data tracks by Eng. Ahmed Abdelsattar</span></div>' +
+    '<div class="t3m-footer-links" role="navigation" aria-label="Ta3laM tracks">' +
+    '<a href="https://excel.ta3lam.uk/">Excel</a>' +
+    '<a href="https://sql.ta3lam.uk/">SQL</a>' +
+    '<a href="https://powerbi.ta3lam.uk/">Power BI</a>' +
+    '<a href="' + root + 'index.html">Python</a>' +
+    '<a href="' + ta3lamCtaUrl(TA3LAM_CTA.courseMessage) + '" target="_blank" rel="noopener" data-cta="course">WhatsApp</a>' +
+    '</div></footer>';
+}
+function injectTa3lamCta() {
+  const inUnit = !!document.querySelector('.lesson-page');
+  const root = location.pathname.indexOf('/units/') !== -1 ? '../' : '';
+  if (inUnit) {
+    const main = document.querySelector('.lesson-main');
+    if (main && !main.querySelector('.t3m-cta')) main.insertAdjacentHTML('beforeend', ta3lamCtaCard('lesson_end') + ta3lamFooter(root));
+  } else if (!document.querySelector('.t3m-footer')) {
+    const host = document.querySelector('.hero, main') || document.body;
+    host.insertAdjacentHTML('beforeend', ta3lamCtaCard('page_end'));
+    document.body.insertAdjacentHTML('beforeend', ta3lamFooter(root));
+  }
+  document.querySelectorAll('[data-cta]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (typeof window.gtag !== 'function') return;
+      const card = link.closest('[data-cta-location]');
+      window.gtag('event', 'cta_click', { cta: link.dataset.cta, cta_location: card ? card.dataset.ctaLocation : 'footer', site: 'python' });
+    });
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectTa3lamCta);
+else injectTa3lamCta();
