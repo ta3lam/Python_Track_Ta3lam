@@ -81,7 +81,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--nav-bg);bac
 .btn-outline:hover{border-color:var(--accent);color:var(--text)}
 
 /* HERO */
-.hero{padding:100px 2rem 60px;max-width:1100px;margin:0 auto;position:relative}
+.hero{padding:100px 2rem 60px;max-width:1100px;margin:0 auto;position:relative;overflow-x:clip}
 .hero::before{content:'';position:absolute;top:-100px;left:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(59,130,246,.1) 0%,transparent 70%);pointer-events:none;animation:blobFloat 8s ease-in-out infinite}
 .hero::after{content:'';position:absolute;top:50px;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(6,182,212,.07) 0%,transparent 70%);pointer-events:none;animation:blobFloat 11s ease-in-out infinite reverse}
 @keyframes blobFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-28px) scale(1.04)}}
@@ -1183,4 +1183,41 @@ body.sidebar-is-open { overflow: hidden; }
   .coverage-card p {
     min-height: auto;
   }
+}
+
+/* ═══════════════════════════════════════════
+   TA3LAM CTA + FOOTER
+═══════════════════════════════════════════ */
+.t3m-cta{margin:2.5rem auto 0;max-width:1100px;background:var(--card);border:1px solid var(--accent);border-radius:var(--radius);padding:1.4rem 1.5rem;text-align:left}
+.lesson-main .t3m-cta{max-width:none}
+.t3m-cta-title{font-weight:800;font-size:1.1rem;color:var(--text);margin-bottom:.4rem}
+.t3m-cta-body{color:var(--muted);font-size:.92rem;line-height:1.6;margin:0 0 1rem}
+.t3m-cta-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem}
+.t3m-cta-btn{display:inline-flex;align-items:center;background:var(--green);color:#fff;font-weight:700;font-size:.9rem;padding:.6rem 1.1rem;border-radius:10px;text-decoration:none}
+.t3m-cta-btn:hover{filter:brightness(1.08)}
+.t3m-cta-link{color:var(--accent);font-size:.88rem;font-weight:600;text-decoration:none}
+.t3m-cta-link:hover{text-decoration:underline}
+.t3m-footer{max-width:1100px;margin:2.5rem auto 0;padding:1.4rem 2rem 2rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;color:var(--muted);font-size:.85rem}
+.lesson-main .t3m-footer{padding-left:0;padding-right:0}
+.t3m-footer-brand{display:flex;flex-direction:column;gap:.2rem}
+.t3m-footer-brand strong{color:var(--text)}
+.t3m-footer-links{display:flex;flex-wrap:wrap;gap:.4rem 1rem}
+.t3m-footer-links a{color:var(--muted);text-decoration:none}
+.t3m-footer-links a:hover{color:var(--accent)}
+
+/* Mobile top bar: keep every button on screen */
+@media(max-width:640px){
+  .nav-right{gap:.35rem}
+  .nav-right .progress-badge{display:none}
+  .nav-right .btn-outline{padding:.3rem .55rem;font-size:.74rem;white-space:nowrap}
+  .nav-logo-img{height:40px;width:40px}
+  .t3m-footer{padding:1.2rem 1rem 6rem}
+}
+@media(max-width:640px){
+  .hero-stats{display:grid;grid-template-columns:repeat(2,1fr)}
+  .stat{border-bottom:1px solid var(--border)}
+}
+@media(max-width:400px){
+  .nav-right{gap:.25rem}
+  .nav-right .btn-outline{padding:.28rem .45rem;font-size:.72rem}
 }
